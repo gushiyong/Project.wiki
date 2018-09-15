@@ -1,0 +1,29 @@
+<h1>Android通过JS获取银行卡类型与所属银行</h1>
+	1、把JS文件拷贝到assets文件夹中，在同级目录新新建一个xxxx.html文件，在引入刚才新建的JS文件到xxxx.html中；
+	2、目前Android调用JS代码只发现用WebView加载在进行调用；
+	3、Java代码中新建一个WebView，设置与Js交互的权限如：webSettings.setJavaScriptEnabled(true);
+	4、加载html文件：webview.loadUrl("file:///android_asset/bankcard/bankcard.html");
+	5、 调用JS方法,这个方法目前需要KITKAT = 19及以上：
+		webview.evaluateJavascript("javascript:bankCardAttribution('" + bankCarNum   + "')", new             ValueCallback<String>() {
+			@Override
+			public void onReceiveValue(String value) {
+			    //此处为 js 返回的结果
+			    if (value.contains("error")) {
+			        ToastUtils.showToastDefault("银行卡错误");
+			    } else {
+			        try {
+			            JSONObject jsonObject = new JSONObject(value);
+			            mBankCarType = jsonObject.optString("cardTypeName");
+			            if ("信用卡".equals(mBankCarType)) {
+			                ToastUtils.showToastDefault("暂不支持绑定信用卡");
+			                btnBind.setEnabled(false);
+			            } else {
+			                txtBankName.setText(jsonObject.optString("bankName"));
+			                btnBind.setEnabled(true);
+			            }
+			        } catch (JSONException e) {
+			            LogOut.i("bank", e.getMessage());
+			        }
+			    }
+			}
+		});
